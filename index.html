@@ -184,7 +184,7 @@ picker.addEventListener('change', (e) => {
 
   // Define the exact characters each font contains
   const fontCharacters = {
-    Carrot: 'ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklmn opqrstuvwxyz 0123456789 !@#$&*?',
+    Carrot: 'ABCDEFGHIJKLM\nNOPQRSTUVWXYZ abcdefghijklmn opqrstuvwxyz\n0123456789\n!@#$&*?',
     attack: 'abcdefghijklmn opqrstuvwxyz', 
     Hiro: 'abcdefghijklmn opqrstuvwxyz'     
   };
@@ -202,6 +202,7 @@ picker.addEventListener('change', (e) => {
   // Run on page load and whenever the dropdown changes
   updatePreview();
   familySelect.addEventListener('change', updatePreview);
+   let fixedText = text.replaceAll("\n", "<br>");
 </script>
 </body>
 <script>

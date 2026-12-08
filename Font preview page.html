@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Font Preview</title>
+<meta name="claude:search" content="A font preview tool with controls for typeface, style, type size, kerning and leading. Three-column monochrome layout with light and dark modes. Also a type tester or specimen viewer.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--fg:#000;--panel:#f5f5f5;--line:#d4d4d4;--mute:#666;color-scheme:light;
+  --ui:Avenir,"Avenir Next","Nunito Sans",sans-serif;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#000;--fg:#fff;--panel:#111;--line:#333;--mute:#999;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--ui)}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2mm;padding:5mm;align-items:stretch}
+section,aside{padding:5mm;min-height:calc(100vh - 10mm)}
+aside{background:var(--panel);display:flex;flex-direction:column;gap:22px;position:sticky;top:5mm;align-self:start}
+h1{font-size:20px;margin:0;font-weight:800}
+h2{font-size:13px;margin:0 0 12px;font-weight:500;color:var(--mute)}
+label{display:block;font-size:14px}
+.row{display:flex;justify-content:space-between;margin-bottom:6px}
+output{color:var(--mute);font-variant-numeric:tabular-nums}
+select,button{width:100%;font:14px var(--ui);color:var(--fg);background:var(--bg);border:1px solid var(--fg);padding:9px;border-radius:0;cursor:pointer}
+input[type=range]{width:100%;margin:0;height:16px;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;margin-top:-4px;border-radius:50%;background:var(--fg)}
+input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:var(--fg)}
+select{-webkit-appearance:none;appearance:none;padding-right:calc(2mm + 20px);
+  background-image:linear-gradient(45deg,transparent calc(50% - .7px),var(--fg) calc(50% - .7px) calc(50% + .7px),transparent calc(50% + .7px)),linear-gradient(135deg,transparent calc(50% - .7px),var(--fg) calc(50% - .7px) calc(50% + .7px),transparent calc(50% + .7px));
+  background-position:right calc(2mm + 6px) center,right 2mm center;background-size:6px 6px;background-repeat:no-repeat}
+#motion{position:relative;width:140px;align-self:center;flex:none;padding:0;border:0;background:none;color:var(--fg)}
+#motion svg{display:block;width:100%;overflow:visible;fill:var(--fg);stroke:var(--fg);stroke-width:7}
+#motion span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);color:var(--bg)}
+#motion[aria-pressed="true"] svg{fill:var(--bg)}
+#motion[aria-pressed="true"] span{color:var(--fg)}
+input[type=checkbox]{accent-color:var(--fg)}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.bottom{margin-top:auto;display:grid;grid-template-columns:1fr 1fr}
+button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.sample{overflow-wrap:anywhere;white-space:pre-wrap}
+#preview{outline-offset:6px;min-height:200px}
+#glyphs{font-size:28px;margin-bottom:32px}
+#waterfall p{margin:0 0 14px}
+@media (min-width:1280px){main{grid-template-columns:calc((100% - 4mm) / 3 - 2in) minmax(0,1fr) minmax(0,1fr);min-height:100vh;align-content:center}section,aside{min-height:0}aside{position:static;align-self:stretch}}
+@media (max-width:800px){main{grid-template-columns:1fr}aside{position:static}section,aside{min-height:0}}
+</style>
+</head>
+<body>
+<main>
+  <aside aria-label="Type tools">
+    <h1>Tool Panel</h1>
+    <label><span class="row">Typeface</span>
+      <select id="family">
+        <option value='Avenir,"Avenir Next","Nunito Sans",sans-serif'>Avenir</option>
+        <option value='"Helvetica Neue",Helvetica,Arial,sans-serif'>Helvetica</option>
+        <option value='Futura,"Century Gothic",sans-serif'>Futura</option>
+        <option value='Georgia,serif'>Georgia</option>
+        <option value='"Times New Roman",serif'>Times New Roman</option>
+        <option value='"Courier New",monospace'>Courier New</option>
+      </select>
+    </label>
+    <label><span class="row">Style</span>
+      <select id="style">
+        <option value="300 normal">Light</option>
+        <option value="300 italic">Light Italic</option>
+        <option value="400 normal" selected>Book</option>
+        <option value="400 italic">Book Italic</option>
+        <option value="500 normal">Medium</option>
+        <option value="500 italic">Medium Italic</option>
+        <option value="700 normal">Bold</option>
+        <option value="700 italic">Bold Italic</option>
+        <option value="900 normal">Black</option>
+        <option value="900 italic">Black Italic</option>
+      </select>
+    </label>
+    <label><span class="row">Type size <output id="sizeOut"></output></span>
+      <input type="range" id="size" min="8" max="200" value="64"></label>
+    <label><span class="row">Letter spacing <output id="kernOut"></output></span>
+      <input type="range" id="kern" min="-100" max="300" value="0"></label>
+    <label><input type="checkbox" id="pairs" checked> Use default letter spacing</label>
+    <label><span class="row">Line height <output id="leadOut"></output></span>
+      <input type="range" id="lead" min="0.8" max="2.5" step="0.05" value="1.2"></label>
+    <button id="motion" aria-pressed="false"><svg viewBox="60 74 729 417" aria-hidden="true"><path d="M147 200C150 141 200 90 261 90C307 90 347 117 366 154C402 110 448 79 498 79C552 79 598 120 597 173C618 156 644 147 673 147C735 147 784 192 784 245C784 282 754 311 721 311L710 310C721 322 727 338 727 356C727 398 698 430 659 430C626 430 598 411 587 383C556 441 509 486 446 486C395 486 353 448 353 402L354 391C312 415 255 434 212 434C168 434 142 412 142 380C142 370 145 361 150 354C144 356 138 357 131 357C94 357 65 326 65 286C65 243 101 207 147 200Z"/></svg><span>Float</span></button>
+    <button id="reset">Reset settings</button>
+    <div class="bottom" role="group" aria-label="Color mode">
+      <button id="light" aria-pressed="true">Light mode</button>
+      <button id="dark" aria-pressed="false">Dark mode</button>
+    </div>
+  </aside>
+
+  <section>
+    <h2>Your text (click to edit)</h2>
+    <div id="preview" class="sample" contenteditable="plaintext-only" spellcheck="false" aria-label="Preview text">Once upon a time there were four little Rabbits, and their names were— Flopsy, Mopsy, Cotton-tail, and Peter. They lived with their Mother in a sand-bank, underneath the root of a very big fr-tree.</div>
+  </section>
+
+  <section>
+    <h2>Character set</h2>
+    <div id="glyphs" class="sample">ABCDEFGHIJKLMNOPQRSTUVWXYZ
+abcdefghijklmnopqrstuvwxyz
+0123456789
+.,:;!?&@#%()[]“”‘’</div>
+    <h2>Size comparison</h2>
+    <div id="waterfall" class="sample"></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const samples = [$('preview')];
+
+[36, 24, 18, 14, 11].forEach(s => {
+  const p = document.createElement('p');
+  p.style.fontSize = s + 'px';
+  p.textContent = s + ' px  Typography gives language a visible shape.';
+  $('waterfall').append(p);
+});
+
+function update() {
+  const [weight, style] = $('style').value.split(' ');
+  const em = $('kern').value / 1000;
+  samples.forEach(el => Object.assign(el.style, {
+    fontFamily: $('family').value,
+    fontWeight: weight,
+    fontStyle: style,
+    letterSpacing: em + 'em',
+    lineHeight: $('lead').value,
+    fontKerning: $('pairs').checked ? 'normal' : 'none'
+  }));
+  $('preview').style.fontSize = $('size').value + 'px';
+  $('sizeOut').textContent = $('size').value + ' px';
+  $('kernOut').textContent = $('kern').value;
+  $('leadOut').textContent = Number($('lead').value).toFixed(2);
+}
+
+['family', 'style', 'size', 'kern', 'lead', 'pairs'].forEach(id => $(id).addEventListener('input', update));
+
+$('reset').addEventListener('click', () => {
+  $('family').selectedIndex = 0;
+  $('style').value = '400 normal';
+  $('size').value = 64;
+  $('kern').value = 0;
+  $('lead').value = 1.2;
+  $('pairs').checked = true;
+  update();
+});
+
+let stillText = null;
+$('motion').addEventListener('click', () => {
+  const box = $('preview');
+  const start = stillText === null;
+  $('motion').setAttribute('aria-pressed', start);
+  box.contentEditable = start ? 'false' : 'plaintext-only';
+  if (!start) {
+    box.textContent = stillText;
+    stillText = null;
+    return;
+  }
+  stillText = box.innerText;
+  box.textContent = '';
+  const drift = () => ({ transform: `translate(${Math.random() - .5}em, ${Math.random() - .5}em)` });
+  const home = { transform: 'translate(0, 0)' };
+  stillText.split(/(\s+)/).forEach(part => {
+    if (!part.trim()) { box.append(part); return; }
+    const word = document.createElement('span');
+    word.style.whiteSpace = 'nowrap';
+    for (const letter of part) {
+      const span = document.createElement('span');
+      span.textContent = letter;
+      span.style.display = 'inline-block';
+      word.append(span);
+      span.animate([home, drift(), drift(), drift(), home],
+        { duration: 3000 + Math.random() * 3000, iterations: Infinity, easing: 'ease-in-out' });
+    }
+    box.append(word);
+  });
+});
+
+function setTheme(mode) {
+  document.documentElement.dataset.theme = mode;
+  $('light').setAttribute('aria-pressed', mode === 'light');
+  $('dark').setAttribute('aria-pressed', mode === 'dark');
+}
+$('light').addEventListener('click', () => setTheme('light'));
+$('dark').addEventListener('click', () => setTheme('dark'));
+
+setTheme('light');
+update();
+</script>
+</body>
+</html>

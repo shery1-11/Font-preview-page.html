@@ -6,6 +6,7 @@
 <title>Font Preview</title>
 <meta name="claude:search" content="A font preview tool with controls for typeface, style, type size, kerning and leading. Three-column monochrome layout with light and dark modes. Also a type tester or specimen viewer.">
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 <style>
 :root{--bg:#fff;--fg:#000;--panel:#f5f5f5;--line:#d4d4d4;--mute:#666;color-scheme:light;
   --ui:Avenir,"Avenir Next","Nunito Sans",sans-serif;box-sizing:border-box;
@@ -53,26 +54,14 @@ button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
     <h1>Tool Panel</h1>
     <label><span class="row">Typeface</span>
       <select id="family">
-        <option value='Avenir,"Avenir Next","Nunito Sans",sans-serif'>Avenir</option>
-        <option value='"Helvetica Neue",Helvetica,Arial,sans-serif'>Helvetica</option>
-        <option value='Futura,"Century Gothic",sans-serif'>Futura</option>
-        <option value='Georgia,serif'>Georgia</option>
-        <option value='"Times New Roman",serif'>Times New Roman</option>
-        <option value='"Courier New",monospace'>Courier New</option>
+        <option value='Carrot'>Carrot</option>
+        <option value='attack'>attack</option>
+        <option value='Hiro'>Hiro</option>
       </select>
     </label>
     <label><span class="row">Style</span>
       <select id="style">
-        <option value="300 normal">Light</option>
-        <option value="300 italic">Light Italic</option>
-        <option value="400 normal" selected>Book</option>
-        <option value="400 italic">Book Italic</option>
-        <option value="500 normal">Medium</option>
-        <option value="500 italic">Medium Italic</option>
-        <option value="700 normal">Bold</option>
-        <option value="700 italic">Bold Italic</option>
-        <option value="900 normal">Black</option>
-        <option value="900 italic">Black Italic</option>
+        <option value="normal">regular</option>
       </select>
     </label>
     <label><span class="row">Type size <output id="sizeOut"></output></span>
@@ -92,16 +81,15 @@ button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 
   <section>
     <h2>Your text (click to edit)</h2>
-    <div id="preview" class="sample" contenteditable="plaintext-only" spellcheck="false" aria-label="Preview text">Once upon a time there were four little Rabbits, and their names were— Flopsy, Mopsy, Cotton-tail, and Peter. They lived with their Mother in a sand-bank, underneath the root of a very big fr-tree.</div>
+    <div id="preview" class="sample" contenteditable="plaintext-only" spellcheck="false" aria-label="Preview text">Once upon a time there were four little Rabbits, and their names were— Flopsy, Mopsy, Cotton-tail, and Peter. They lived with their Mother in a sand-bank, underneath the root of a very big fur-tree.</div>
   </section>
 
   <section>
     <h2>Character set</h2>
-    <div id="glyphs" class="sample">ABCDEFGHIJKLMNOPQRSTUVWXYZ
-abcdefghijklmnopqrstuvwxyz
-0123456789
-.,:;!?&@#%()[]“”‘’</div>
-    <h2>Size comparison</h2>
+    <div id="character-preview">ABCDEFGHIJKLMNOPQRSTUVWXYZ
+      abcdefghijklmnopqrstuvwxyz
+      0123456789
+      .,:;!?&@#()“”‘’</div>
     <div id="waterfall" class="sample"></div>
   </section>
 </main>
@@ -109,12 +97,7 @@ abcdefghijklmnopqrstuvwxyz
 const $ = id => document.getElementById(id);
 const samples = [$('preview')];
 
-[36, 24, 18, 14, 11].forEach(s => {
-  const p = document.createElement('p');
-  p.style.fontSize = s + 'px';
-  p.textContent = s + ' px  Typography gives language a visible shape.';
-  $('waterfall').append(p);
-});
+
 
 function update() {
   const [weight, style] = $('style').value.split(' ');
@@ -186,6 +169,55 @@ $('dark').addEventListener('click', () => setTheme('dark'));
 
 setTheme('light');
 update();
+
+const picker = document.getElementById('my-font-picker');
+const textSection = document.getElementById('preview-text');
+
+picker.addEventListener('change', (e) => {
+  textSection.style.fontFamily = e.target.value;
+});
+
+</script>
+<script>
+  const familySelect = document.getElementById('family');
+  const preview = document.getElementById('character-preview');
+
+  // Define the exact characters each font contains
+  const fontCharacters = {
+    Carrot: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 !@#$&*?',
+    attack: 'abcdefghijklmnopqrstuvwxyz', // Lowercase-only example
+    Hiro: 'abcdefghijklmnopqrstuvwxyz'      // Uppercase-only example
+  };
+
+  function updatePreview() {
+    const selectedFont = familySelect.value;
+    
+    // 1. Change the font family
+    preview.style.fontFamily = `'${selectedFont}', sans-serif`;
+    
+    // 2. Replace the preview text with only that font's characters
+    preview.textContent = fontCharacters[selectedFont] || '';
+  }
+
+  // Run on page load and whenever the dropdown changes
+  updatePreview();
+  familySelect.addEventListener('change', updatePreview);
 </script>
 </body>
+<script>
+  const familySelect = document.getElementById('family');
+  const preview = document.getElementById('character-preview');
+
+  function updateFont() {
+    preview.style.fontFamily = `'${familySelect.value}', sans-serif`;
+  }
+
+  // Apply the initial selected font ('Carrot') right away
+  updateFont();
+
+  // Update whenever a new font is chosen
+  familySelect.addEventListener('change', updateFont);
+</script>
+
+
 </html>

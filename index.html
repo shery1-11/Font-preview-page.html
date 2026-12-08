@@ -86,9 +86,9 @@ button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 
   <section>
     <h2>Character set</h2>
-    <div id="character-preview" style="font-size: 34pt;line-height: 1.2;">ABCDEFGHIJKLMNOPQRSTUVWXYZ
-      abcdefghijklmnopqrstuvwxyz
-      0123456789
+    <div id="character-preview" style="font-size: 34pt;line-height: 1.2;">ABCDEFGHIJKLMN<br>OPQRSTUVWXYZ
+      abcdefghijklmn<br>opqrstuvwxyz<br>
+      0123456789<br>
       .,:;!?&@#()“”‘’</div>
     <div id="waterfall" class="sample"></div>
   </section>
@@ -184,7 +184,7 @@ picker.addEventListener('change', (e) => {
 
   // Define the exact characters each font contains
   const fontCharacters = {
-    Carrot: 'ABCDEFGHIJKLM\nNOPQRSTUVWXYZ abcdefghijklmn opqrstuvwxyz\n0123456789\n!@#$&*?',
+    Carrot: 'ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklmn opqrstuvwxyz 0123456789 !@#$&*?',
     attack: 'abcdefghijklmn opqrstuvwxyz', 
     Hiro: 'abcdefghijklmn opqrstuvwxyz'     
   };
@@ -202,7 +202,6 @@ picker.addEventListener('change', (e) => {
   // Run on page load and whenever the dropdown changes
   updatePreview();
   familySelect.addEventListener('change', updatePreview);
-   let fixedText = text.replaceAll("\n", "<br>");
 </script>
 </body>
 <script>

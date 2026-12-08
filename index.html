@@ -86,7 +86,7 @@ button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 
   <section>
     <h2>Character set</h2>
-    <div id="character-preview">ABCDEFGHIJKLMNOPQRSTUVWXYZ
+    <div id="character-preview" style="font-size: 34pt;line-height: 1.2;">ABCDEFGHIJKLMNOPQRSTUVWXYZ
       abcdefghijklmnopqrstuvwxyz
       0123456789
       .,:;!?&@#()“”‘’</div>
@@ -185,8 +185,8 @@ picker.addEventListener('change', (e) => {
   // Define the exact characters each font contains
   const fontCharacters = {
     Carrot: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 !@#$&*?',
-    attack: 'abcdefghijklmnopqrstuvwxyz', // Lowercase-only example
-    Hiro: 'abcdefghijklmnopqrstuvwxyz'      // Uppercase-only example
+    attack: 'abcdefghijklmnopqrstuvwxyz', 
+    Hiro: 'abcdefghijklmnopqrstuvwxyz'     
   };
 
   function updatePreview() {
